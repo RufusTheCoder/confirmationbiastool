@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clase 24 — El Abogado del Diablo</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ibero-red: #8B1A1A;
+  --ibero-red-dark: #6B1414;
+  --ibero-orange: #E8734A;
+  --ibero-cream: #FFF5E6;
+  --ibero-warm: #F5E6D0;
+  --ibero-sand: #EDD9B8;
+  --text-dark: #2A1810;
+  --text-mid: #5C3D2E;
+  --text-light: #9A7B6E;
+  --ego-color: #6C3483;
+  --ego-bg: #E8DAEF;
+  --cog-color: #1A5276;
+  --cog-bg: #D6EAF8;
+  --shadow: 0 4px 24px rgba(139,26,26,0.10);
+  --shadow-lg: 0 8px 40px rgba(139,26,26,0.16);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--ibero-cream);
+  color: var(--text-dark);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── NAV ── */
+.nav {
+  position: fixed; top:0; left:0; right:0;
+  z-index: 100;
+  background: var(--ibero-red);
+  height: 56px;
+  padding: 0 2rem;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.22);
+}
+.nav-brand { display:flex; align-items:center; gap:12px; }
+.nav-logo { font-family:'Playfair Display',serif; font-weight:900; font-size:1.3rem; color:white; letter-spacing:2px; }
+.nav-sep { width:1px; height:24px; background:rgba(255,255,255,0.3); }
+.nav-title { font-size:0.85rem; color:rgba(255,255,255,0.8); }
+.nav-right { display:flex; align-items:center; gap:8px; }
+.nav-back { display:flex; align-items:center; gap:6px; background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.25); color:white; border-radius:20px; padding:5px 14px; font-size:0.8rem; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.2s; }
+.nav-back:hover { background:rgba(255,255,255,0.28); }
+.nav-back.hidden { opacity:0; pointer-events:none; }
+.step-dot { width:28px; height:28px; border-radius:50%; border:2px solid rgba(255,255,255,0.4); display:flex; align-items:center; justify-content:center; font-size:0.7rem; font-weight:600; color:rgba(255,255,255,0.6); cursor:pointer; transition:all 0.3s; }
+.step-dot.active { background:white; color:var(--ibero-red); border-color:white; }
+.step-dot.done { background:rgba(255,255,255,0.25); color:white; border-color:rgba(255,255,255,0.6); }
+
+/* ── PROGRESS ── */
+.progress-bar { height:3px; background:var(--ibero-sand); position:fixed; top:56px; left:0; right:0; z-index:99; }
+.progress-fill { height:100%; background:var(--ibero-orange); transition:width 0.5s ease; }
+
+/* ── SCREENS ── */
+.screen { display:none; min-height:100vh; padding-top:56px; }
+.screen.active { display:block; }
+
+/* ── SECTION WRAP ── */
+.section-wrap { max-width:1100px; margin:0 auto; padding:3rem 2.5rem; }
+.section-header { display:flex; align-items:flex-start; gap:1.5rem; margin-bottom:2.5rem; padding-bottom:1.5rem; border-bottom:2px solid var(--ibero-sand); }
+.section-num { width:52px; height:52px; background:var(--ibero-red); color:white; border-radius:14px; display:flex; align-items:center; justify-content:center; font-family:'Playfair Display',serif; font-size:1.4rem; font-weight:700; flex-shrink:0; }
+.section-info h2 { font-family:'Playfair Display',serif; font-size:1.8rem; color:var(--ibero-red); margin-bottom:0.3rem; }
+.section-info p { color:var(--text-light); font-size:0.9rem; }
+
+/* ── HERO ── */
+.hero { min-height:calc(100vh - 56px); display:grid; grid-template-columns:1fr 1fr; }
+.hero-left { background:linear-gradient(145deg, #1A0E08 0%, #3D1A10 100%); padding:5rem 4rem; display:flex; flex-direction:column; justify-content:center; position:relative; }
+.hero-left::after { content:''; position:absolute; right:-60px; top:0; bottom:0; width:120px; background:#1A0E08; clip-path:polygon(0 0, 0 100%, 100% 100%); z-index:2; }
+.hero-left > * { position:relative; z-index:1; }
+.hero-eyebrow { font-size:0.75rem; letter-spacing:3px; text-transform:uppercase; color:var(--ibero-orange); margin-bottom:1.5rem; font-weight:600; }
+.hero-title { font-family:'Playfair Display',serif; font-size:3.2rem; font-weight:900; color:white; line-height:1.1; margin-bottom:1.5rem; }
+.hero-title span { color:var(--ibero-orange); font-style:italic; }
+.hero-subtitle { font-size:1rem; color:rgba(255,255,255,0.7); line-height:1.7; max-width:380px; margin-bottom:3rem; }
+.hero-right { background:var(--ibero-cream); padding:5rem 4rem 5rem 5rem; display:flex; flex-direction:column; justify-content:center; }
+.chain-box { background:white; border-radius:16px; padding:2rem; box-shadow:var(--shadow-lg); margin-bottom:2rem; }
+.chain-box h3 { font-family:'Playfair Display',serif; font-size:1.1rem; color:var(--ibero-red); margin-bottom:1.2rem; }
+.chain { display:flex; align-items:center; gap:0; flex-wrap:wrap; }
+.chain-item { display:flex; flex-direction:column; align-items:center; gap:4px; }
+.chain-pill { padding:6px 14px; border-radius:20px; font-size:0.78rem; font-weight:700; white-space:nowrap; }
+.chain-arrow { color:var(--ibero-sand); font-size:1.2rem; margin:0 6px; line-height:1; }
+.chain-label { font-size:0.62rem; color:var(--text-light); letter-spacing:1px; text-transform:uppercase; }
+.agenda-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.agenda-item { background:white; border-radius:12px; padding:0.9rem 1.2rem; display:flex; align-items:center; gap:10px; box-shadow:0 2px 8px rgba(139,26,26,0.07); }
+.agenda-num { width:26px; height:26px; background:var(--ibero-red); color:white; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.72rem; font-weight:700; flex-shrink:0; }
+.agenda-text { font-size:0.82rem; color:var(--text-mid); font-weight:500; line-height:1.3; }
+.btn-start { margin-top:2rem; background:var(--ibero-red); color:white; border:none; padding:1rem 2.5rem; border-radius:50px; font-size:1rem; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.3s; box-shadow:0 4px 16px rgba(139,26,26,0.35); display:inline-flex; align-items:center; gap:8px; }
+.btn-start:hover { background:var(--ibero-red-dark); transform:translateY(-2px); }
+
+/* ── CARDS ── */
+.info-card { background:white; border-radius:16px; padding:1.8rem 2rem; box-shadow:var(--shadow); margin-bottom:1.5rem; }
+.info-card.orange-left { border-left:5px solid var(--ibero-orange); }
+.info-card p { color:var(--text-mid); line-height:1.7; font-size:0.92rem; }
+
+/* ── CRITERIOS ── */
+.criterios-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:2rem; }
+.criterio-card { background:white; border-radius:14px; padding:1.4rem 1.6rem; box-shadow:var(--shadow); border-top:3px solid var(--ibero-red); transition:transform 0.2s; }
+.criterio-card:hover { transform:translateY(-2px); }
+.criterio-num { font-size:0.65rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--ibero-orange); margin-bottom:0.4rem; }
+.criterio-title { font-family:'Playfair Display',serif; font-size:1rem; font-weight:700; color:var(--ibero-red); margin-bottom:0.5rem; }
+.criterio-desc { font-size:0.83rem; color:var(--text-mid); line-height:1.6; }
+
+/* ── PROMPT ── */
+.prompt-box { background:#1A0E08; border-radius:16px; padding:2rem 2.5rem; margin-bottom:1.5rem; position:relative; overflow:hidden; }
+.prompt-box::before { content:''; position:absolute; top:-40px; right:-40px; width:200px; height:200px; background:var(--ibero-orange); opacity:0.05; border-radius:50%; }
+.prompt-label { font-size:0.7rem; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:var(--ibero-orange); margin-bottom:1rem; }
+.prompt-text { font-size:0.88rem; line-height:1.9; color:rgba(255,255,255,0.85); white-space:pre-wrap; font-family:'DM Sans',sans-serif; }
+.prompt-text .placeholder { color:var(--ibero-orange); font-weight:700; }
+.copy-btn { margin-top:1.2rem; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:white; border-radius:8px; padding:0.5rem 1.2rem; font-size:0.8rem; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.2s; display:inline-flex; align-items:center; gap:6px; }
+.copy-btn:hover { background:rgba(255,255,255,0.2); }
+.copy-btn.copied { background:rgba(46,204,113,0.2); border-color:rgba(46,204,113,0.4); color:#2ecc71; }
+
+/* ── CASOS ── */
+.casos-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.5rem; }
+.caso-card { background:white; border-radius:12px; padding:1.2rem 1.5rem; box-shadow:var(--shadow); border-left:4px solid var(--ibero-orange); cursor:pointer; transition:all 0.25s; }
+.caso-card:hover { transform:translateY(-2px); box-shadow:var(--shadow-lg); border-left-color:var(--ibero-red); }
+.caso-num { font-size:0.65rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--ibero-orange); margin-bottom:0.4rem; }
+.caso-text { font-size:0.88rem; color:var(--text-mid); line-height:1.6; font-style:italic; }
+.caso-sesgo { display:inline-block; margin-top:0.5rem; font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:10px; }
+.add-caso-box { background:var(--ibero-warm); border:2px dashed var(--ibero-sand); border-radius:12px; padding:1.2rem; display:flex; align-items:center; gap:10px; }
+.add-caso-box input { flex:1; background:transparent; border:none; outline:none; font-size:0.88rem; font-family:'DM Sans',sans-serif; color:var(--text-dark); }
+.add-caso-box input::placeholder { color:var(--text-light); }
+.add-btn { background:var(--ibero-red); color:white; border:none; border-radius:8px; padding:0.5rem 1rem; font-size:0.8rem; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; white-space:nowrap; }
+
+/* ── TABLA DELTA ── */
+.tabla-header { display:grid; grid-template-columns:140px 200px 1fr 70px 70px 70px; gap:1rem; padding:0.8rem 1.2rem; background:var(--ibero-red); border-radius:12px 12px 0 0; }
+.tabla-header span { font-size:0.72rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:white; }
+.tabla-row { display:grid; grid-template-columns:140px 200px 1fr 70px 70px 70px; gap:1rem; padding:0.8rem 1.2rem; background:white; border-bottom:1px solid var(--ibero-warm); align-items:center; transition:background 0.2s; }
+.tabla-row:hover { background:var(--ibero-cream); }
+.tabla-row:last-child { border-radius:0 0 12px 12px; border-bottom:none; }
+.tabla-name { font-size:0.85rem; font-weight:600; color:var(--text-dark); }
+.tabla-caso { font-size:0.8rem; color:var(--text-mid); font-style:italic; }
+.score-input { width:60px; height:36px; border:2px solid var(--ibero-sand); border-radius:8px; text-align:center; font-size:1rem; font-weight:700; font-family:'DM Sans',sans-serif; color:var(--text-dark); background:var(--ibero-cream); outline:none; transition:border-color 0.2s; }
+.score-input:focus { border-color:var(--ibero-red); }
+.delta-cell { width:60px; height:36px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:1rem; font-weight:800; font-family:'Playfair Display',serif; }
+.tabla-wrap { box-shadow:var(--shadow); border-radius:12px; overflow:hidden; margin-bottom:1.5rem; }
+
+/* ── AGREGADO ── */
+.agregado-box { background:white; border-radius:16px; padding:1.8rem 2rem; box-shadow:var(--shadow); border-top:4px solid var(--ibero-orange); display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; margin-bottom:2rem; }
+.agg-stat { text-align:center; }
+.agg-num { font-family:'Playfair Display',serif; font-size:2.5rem; font-weight:900; color:var(--ibero-red); }
+.agg-label { font-size:0.72rem; color:var(--text-light); letter-spacing:1px; text-transform:uppercase; margin-top:0.3rem; }
+
+/* ── REFLEXIÓN ── */
+.reflexion-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:2rem; }
+.reflexion-card { background:white; border-radius:14px; padding:1.5rem; box-shadow:var(--shadow); }
+.reflexion-card h4 { font-family:'Playfair Display',serif; font-size:1rem; color:var(--ibero-red); margin-bottom:0.8rem; }
+.reflexion-card ul { list-style:none; display:flex; flex-direction:column; gap:0.5rem; }
+.reflexion-card li { font-size:0.83rem; color:var(--text-mid); padding-left:1rem; position:relative; line-height:1.5; }
+.reflexion-card li::before { content:'→'; position:absolute; left:0; color:var(--ibero-orange); }
+
+/* ── NAV BOTTOM ── */
+.nav-bottom { display:flex; justify-content:space-between; align-items:center; padding:2rem 0 1rem; }
+.btn-nav { display:inline-flex; align-items:center; gap:8px; padding:0.75rem 1.8rem; border-radius:50px; font-size:0.9rem; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.25s; border:none; }
+.btn-primary { background:var(--ibero-red); color:white; box-shadow:0 4px 16px rgba(139,26,26,0.3); }
+.btn-primary:hover { background:var(--ibero-red-dark); transform:translateY(-2px); }
+.btn-secondary { background:white; color:var(--ibero-red); border:2px solid var(--ibero-sand); }
+.btn-secondary:hover { border-color:var(--ibero-red); }
+
+/* ── TIMER ── */
+.timer-box { background:var(--ibero-red); border-radius:16px; padding:1.5rem 2rem; color:white; display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem; }
+.timer-label { font-size:0.75rem; letter-spacing:2px; text-transform:uppercase; opacity:0.7; margin-bottom:0.3rem; }
+.timer-display { font-family:'Playfair Display',serif; font-size:2.5rem; font-weight:900; }
+.timer-controls { display:flex; gap:8px; }
+.timer-btn { background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.3); color:white; border-radius:8px; padding:0.5rem 1rem; font-size:0.82rem; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.2s; }
+.timer-btn:hover { background:rgba(255,255,255,0.25); }
+.timer-btn.active { background:rgba(255,255,255,0.3); }
+
+@media (max-width:900px) {
+  .hero { grid-template-columns:1fr; }
+  .hero-left::after { display:none; }
+  .criterios-grid, .casos-grid, .reflexion-grid { grid-template-columns:1fr; }
+  .tabla-header, .tabla-row { grid-template-columns:120px 160px 1fr 55px 55px 55px; }
+  .agregado-box { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">
+    <span class="nav-logo">IBERO</span>
+    <div class="nav-sep"></div>
+    <span class="nav-title">Clase 24 — El Abogado del Diablo</span>
+  </div>
+  <div class="nav-right">
+    <button class="nav-back hidden" id="navBack" onclick="goBack()">← Regresar</button>
+    <div style="display:flex;gap:6px;align-items:center">
+      <div class="step-dot active" onclick="goTo(0)" title="Apertura">A</div>
+      <div class="step-dot" onclick="goTo(1)" title="La Cadena">1</div>
+      <div class="step-dot" onclick="goTo(2)" title="El Prompt">2</div>
+      <div class="step-dot" onclick="goTo(3)" title="Casos">3</div>
+      <div class="step-dot" onclick="goTo(4)" title="Prueba">4</div>
+      <div class="step-dot" onclick="goTo(5)" title="Feedback">5</div>
+      <div class="step-dot" onclick="goTo(6)" title="Cierre">6</div>
+    </div>
+  </div>
+</nav>
+<div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+
+<!-- ═══════════ PANTALLA 0 — APERTURA ═══════════ -->
+<div class="screen active" id="screen-0">
+  <div class="hero">
+    <div class="hero-left">
+      <p class="hero-eyebrow">Economía Conductual · Clase 24</p>
+      <h1 class="hero-title">El <span>Abogado<br>del Diablo</span></h1>
+      <p class="hero-subtitle">Hoy no vamos a estudiar sesgos. Vamos a construir una herramienta para combatirlos — y a medir si funciona.</p>
+    </div>
+    <div class="hero-right">
+      <div class="chain-box">
+        <h3>La cadena que vamos a atacar hoy</h3>
+        <div class="chain">
+          <div class="chain-item">
+            <span class="chain-pill" style="background:#FEF9E7;color:#9A7D0A">Perfil II</span>
+            <span class="chain-label">tu perfil</span>
+          </div>
+          <span class="chain-arrow">→</span>
+          <div class="chain-item">
+            <span class="chain-pill" style="background:var(--ego-bg);color:var(--ego-color)">Protección del Ego</span>
+            <span class="chain-label">mecanismo</span>
+          </div>
+          <span class="chain-arrow">→</span>
+          <div class="chain-item">
+            <span class="chain-pill" style="background:#FADBD8;color:#922B21">Confirmation Bias</span>
+            <span class="chain-label">sesgo</span>
+          </div>
+          <span class="chain-arrow">→</span>
+          <div class="chain-item">
+            <span class="chain-pill" style="background:#D5F5E3;color:#1E8449">Advogado del Diablo</span>
+            <span class="chain-label">mitigante</span>
+          </div>
+        </div>
+      </div>
+      <div class="agenda-grid">
+        <div class="agenda-item"><div class="agenda-num">1</div><div class="agenda-text">La cadena completa y el por qué</div></div>
+        <div class="agenda-item"><div class="agenda-num">2</div><div class="agenda-text">Construyen su propio prompt</div></div>
+        <div class="agenda-item"><div class="agenda-num">3</div><div class="agenda-text">Lista de casos para probar</div></div>
+        <div class="agenda-item"><div class="agenda-num">4</div><div class="agenda-text">Prueban y miden el delta</div></div>
+        <div class="agenda-item"><div class="agenda-num">5</div><div class="agenda-text">Feedback cruzado entre alumnos</div></div>
+        <div class="agenda-item"><div class="agenda-num">6</div><div class="agenda-text">¿Funcionó? Análisis del experimento</div></div>
+      </div>
+      <button class="btn-start" onclick="goTo(1)">Comenzar →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ PANTALLA 1 — LA CADENA ═══════════ -->
+<div class="screen" id="screen-1">
+  <div class="section-wrap">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <div class="section-info">
+        <h2>La cadena que vamos a atacar</h2>
+        <p>Perfil → Mecanismo → Sesgo → Herramienta — y el por qué de cada eslabón</p>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;">
+      <div style="background:white;border-radius:16px;padding:1.5rem;box-shadow:var(--shadow);border-top:4px solid #F9E79F;cursor:pointer" onclick="openChainModal(0)">
+        <div style="font-size:1.8rem;margin-bottom:0.8rem">🔭</div>
+        <div style="font-size:0.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#9A7D0A;margin-bottom:0.3rem">Tu perfil</div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:#7D6608;margin-bottom:0.5rem">Independent Individualist</div>
+        <div style="font-size:0.8rem;color:var(--text-mid);line-height:1.5">Piensa por cuenta propia. Su punto ciego: confía demasiado en su propio análisis.</div>
+      </div>
+      <div style="background:white;border-radius:16px;padding:1.5rem;box-shadow:var(--shadow);border-top:4px solid #C39BD3;cursor:pointer" onclick="openChainModal(1)">
+        <div style="font-size:1.8rem;margin-bottom:0.8rem">🛡️</div>
+        <div style="font-size:0.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--ego-color);margin-bottom:0.3rem">Mecanismo dominante</div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--ego-color);margin-bottom:0.5rem">Protección del Ego</div>
+        <div style="font-size:0.8rem;color:var(--text-mid);line-height:1.5">El cerebro distorsiona los hechos para preservar la autoimagen y el sentido de competencia.</div>
+      </div>
+      <div style="background:white;border-radius:16px;padding:1.5rem;box-shadow:var(--shadow);border-top:4px solid #F1948A;cursor:pointer" onclick="openChainModal(2)">
+        <div style="font-size:1.8rem;margin-bottom:0.8rem">🔍</div>
+        <div style="font-size:0.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#922B21;margin-bottom:0.3rem">Sesgo resultante</div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:#922B21;margin-bottom:0.5rem">Confirmation Bias</div>
+        <div style="font-size:0.8rem;color:var(--text-mid);line-height:1.5">Buscamos, interpretamos y recordamos selectivamente la información que confirma lo que ya creemos.</div>
+      </div>
+      <div style="background:white;border-radius:16px;padding:1.5rem;box-shadow:var(--shadow);border-top:4px solid #A9DFBF;cursor:pointer" onclick="openChainModal(3)">
+        <div style="font-size:1.8rem;margin-bottom:0.8rem">⚖️</div>
+        <div style="font-size:0.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#1E6B3C;margin-bottom:0.3rem">Herramienta</div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:#1E6B3C;margin-bottom:0.5rem">Abogado del Diablo</div>
+        <div style="font-size:0.8rem;color:var(--text-mid);line-height:1.5">Un prompt que fuerza los mejores argumentos contrarios y hace visible el sesgo en acción.</div>
+      </div>
+    </div>
+
+    <div class="info-card orange-left">
+      <p><strong style="color:var(--ibero-red)">Nota importante:</strong> El perfil II es indicativo, no determinístico. El resultado del test BIT sugiere tendencias — no certezas. La cadena que veremos hoy aplica en la medida en que resuene con su propia experiencia. Si en algún momento no se identifican con ella, ese desacuerdo es en sí mismo valioso — y vale la pena examinarlo.</p>
+    </div>
+
+    <div class="nav-bottom">
+      <button class="btn-nav btn-secondary" onclick="goTo(0)">← Atrás</button>
+      <button class="btn-nav btn-primary" onclick="goTo(2)">Construir el prompt →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ PANTALLA 2 — EL PROMPT ═══════════ -->
+<div class="screen" id="screen-2">
+  <div class="section-wrap">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <div class="section-info">
+        <h2>Construyan su propio prompt</h2>
+        <p>6 criterios mínimos — libertad total para personalizar</p>
+      </div>
+    </div>
+
+    <div class="info-card orange-left" style="margin-bottom:2rem">
+      <p>El prompt base que ven abajo cumple los 6 criterios mínimos. <strong>No lo usen tal cual</strong> — úsenlo como punto de partida y personalícenlo: el tono, el nivel de agresividad del abogado, el contexto financiero que más les aplica. El objetivo es que la herramienta sea suya.</p>
+    </div>
+
+    <div class="criterios-grid" style="margin-bottom:2rem">
+      <div class="criterio-card">
+        <div class="criterio-num">Criterio 1</div>
+        <div class="criterio-title">Recibe la tesis</div>
+        <div class="criterio-desc">El prompt captura la decisión y los argumentos a favor sin juzgar todavía. El usuario se compromete con su posición antes de escuchar el contra.</div>
+      </div>
+      <div class="criterio-card">
+        <div class="criterio-num">Criterio 2</div>
+        <div class="criterio-title">Fuerza el lado contrario</div>
+        <div class="criterio-desc">No sugiere — fuerza. Los mejores argumentos en contra, no los más obvios. El modelo asume el rol de alguien que discrepa y conoce el tema.</div>
+      </div>
+      <div class="criterio-card">
+        <div class="criterio-num">Criterio 3</div>
+        <div class="criterio-title">Identifica evidencias ignoradas</div>
+        <div class="criterio-desc">¿Qué datos contradicen la tesis? ¿Cuándo falló esta estrategia? ¿Qué diría un crítico bien informado que el usuario no está viendo?</div>
+      </div>
+      <div class="criterio-card">
+        <div class="criterio-num">Criterio 4</div>
+        <div class="criterio-title">Señala el sesgo en acción</div>
+        <div class="criterio-desc">Identifica explícitamente dónde el razonamiento parece estar buscando confirmación — el objetivo es hacer el sesgo visible, no cuestionarte como persona.</div>
+      </div>
+      <div class="criterio-card">
+        <div class="criterio-num">Criterio 5</div>
+        <div class="criterio-title">Cierra con preguntas abiertas</div>
+        <div class="criterio-desc">El modelo no decide — el usuario decide. El prompt termina con 2 preguntas que el usuario debe responder solo. Sin veredito.</div>
+      </div>
+      <div class="criterio-card">
+        <div class="criterio-num">Criterio 6</div>
+        <div class="criterio-title">Medidor de convicción 0–10</div>
+        <div class="criterio-desc">Registra el nivel de convicción antes y después. El delta es el indicador de eficacia de tu prompt. Si no cambia, ¿es el prompt o es el sesgo?</div>
+      </div>
+    </div>
+
+    <div class="prompt-box">
+      <div class="prompt-label">📋 Prompt base — personaliza desde aquí</div>
+      <div class="prompt-text" id="promptText">Voy a presentarte una decisión financiera que estoy considerando. Quiero que actúes como un abogado del diablo riguroso y bien informado — tu trabajo es desafiar mi tesis con los mejores argumentos en contra posibles, no los más obvios.
+
+Antes de empezar: del 0 al 10, ¿qué tan convencido estoy de esta decisión ahora mismo? <span class="placeholder">[NÚMERO]</span>
+
+Mi decisión es la siguiente: <span class="placeholder">[DESCRIBE LA DECISIÓN Y POR QUÉ CREES EN ELLA]</span>
+
+Ahora quiero que:
+1. Presentes los 3 argumentos más sólidos en contra de esta decisión
+2. Identifiques evidencias o datos que puedo estar ignorando o descartando
+3. Señales dónde mi razonamiento parece estar buscando confirmación en lugar de verdad
+4. Termines con 2 preguntas que necesito responderme antes de decidir — sin darme la respuesta
+
+Después de leer tu respuesta, voy a registrar de nuevo: del 0 al 10, ¿qué tan convencido sigo estando?</div>
+      <button class="copy-btn" id="copyBtn" onclick="copyPrompt()">📋 Copiar prompt</button>
+    </div>
+
+    <div class="info-card" style="background:var(--ibero-warm)">
+      <p style="font-size:0.85rem"><strong style="color:var(--ibero-red)">⏱ 15 minutos:</strong> Abre ChatGPT o Claude en otra pestaña. Toma este prompt como base y ajústalo a tu propio estilo. Puedes cambiar el tono, agregar contexto específico, pedir más o menos detalle. Lo que no puedes cambiar: los 6 criterios tienen que seguir presentes.</p>
+    </div>
+
+    <div class="nav-bottom">
+      <button class="btn-nav btn-secondary" onclick="goTo(1)">← Atrás</button>
+      <button class="btn-nav btn-primary" onclick="goTo(3)">Elegir casos →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ PANTALLA 3 — CASOS ═══════════ -->
+<div class="screen" id="screen-3">
+  <div class="section-wrap">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <div class="section-info">
+        <h2>Lista de decisiones para probar</h2>
+        <p>Construyan juntos los casos — o usen los de abajo como respaldo</p>
+      </div>
+    </div>
+
+    <div class="info-card orange-left" style="margin-bottom:1.5rem">
+      <p>Primero: ¿alguien tiene una decisión financiera real — o que haya vivido — que quiera proponer como caso de prueba? No tiene que ser de inversiones — puede ser de finanzas personales, laborales, o empresariales. <strong>3-4 casos es suficiente.</strong></p>
+    </div>
+
+    <div class="casos-grid" id="casosGrid">
+      <div class="caso-card">
+        <div class="caso-num">Caso de respaldo 1</div>
+        <div class="caso-text">"Voy a concentrar el 40% de mi cartera en acciones de una empresa de tecnología que conozco bien y cuyo producto uso todos los días."</div>
+        <span class="caso-sesgo" style="background:#FADBD8;color:#922B21">Familiaridad + Ilusión de Control</span>
+      </div>
+      <div class="caso-card">
+        <div class="caso-num">Caso de respaldo 2</div>
+        <div class="caso-text">"Voy a vender mis ETFs diversificados para comprar un fondo temático de IA — los retornos de los últimos 2 años son muy superiores."</div>
+        <span class="caso-sesgo" style="background:#FADBD8;color:#922B21">Disponibilidad + Representatividad</span>
+      </div>
+      <div class="caso-card">
+        <div class="caso-num">Caso de respaldo 3</div>
+        <div class="caso-text">"No voy a diversificar internacionalmente porque el mercado mexicano es el que conozco y donde veo más oportunidades."</div>
+        <span class="caso-sesgo" style="background:#FADBD8;color:#922B21">Sesgo de Disponibilidad + Familiaridad</span>
+      </div>
+      <div class="caso-card">
+        <div class="caso-num">Caso de respaldo 4</div>
+        <div class="caso-text">"Voy a mantener mi posición en una acción que cayó 35% porque mi tesis original todavía tiene sentido y el mercado está equivocado."</div>
+        <span class="caso-sesgo" style="background:#FADBD8;color:#922B21">Escalation of Commitment + Confirmation Bias</span>
+      </div>
+    </div>
+
+    <div style="background:#F5E6D0;border:2px dashed #EDD9B8;border-radius:12px;padding:1.2rem;display:flex;align-items:center;gap:10px;margin-bottom:1rem;">
+      <input type="text" id="nuevoCaso" placeholder="Agrega un caso propuesto por la turma..." style="flex:1;border:1px solid #EDD9B8;border-radius:8px;padding:8px 12px;font-size:0.88rem;font-family:DM Sans,sans-serif;background:white;outline:none">
+      <button style="background:#8B1A1A;color:white;border:none;border-radius:8px;padding:0.5rem 1.2rem;font-size:0.88rem;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif" onclick="addCaso()">+ Agregar</button>
+    </div>
+
+    <div class="nav-bottom">
+      <button class="btn-nav btn-secondary" onclick="goTo(2)">← Atrás</button>
+      <button class="btn-nav btn-primary" onclick="goTo(4)">Probar y medir →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ PANTALLA 4 — PRUEBA Y DELTA ═══════════ -->
+<div class="screen" id="screen-4">
+  <div class="section-wrap">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <div class="section-info">
+        <h2>Prueba tu prompt — registra el delta</h2>
+        <p>Elige un caso, corre tu prompt, y registra tu convicción antes y después</p>
+      </div>
+    </div>
+
+    <div class="timer-box">
+      <div>
+        <div class="timer-label">Tiempo para esta actividad</div>
+        <div class="timer-display" id="timerDisplay">10:00</div>
+      </div>
+      <div class="timer-controls">
+        <button class="timer-btn" id="timerStartBtn" onclick="startTimer()">▶ Iniciar</button>
+        <button class="timer-btn" onclick="resetTimer()">↺ Reset</button>
+      </div>
+    </div>
+
+    <div class="info-card orange-left" style="margin-bottom:1.5rem">
+      <p>Elige uno de los casos de la lista anterior. <strong>Antes</strong> de correr tu prompt, registra tu convicción inicial (0-10). Corre el prompt. <strong>Después</strong> de leer la respuesta, registra tu convicción final. El delta aparece automáticamente.</p>
+    </div>
+
+    <div class="tabla-wrap">
+      <div class="tabla-header">
+        <span>Alumno</span>
+        <span>Su prompt (descripción)</span>
+        <span>Caso elegido</span>
+        <span style="text-align:center">Antes</span>
+        <span style="text-align:center">Después</span>
+        <span style="text-align:center">Delta</span>
+      </div>
+      <div id="tablaRows"></div>
+    </div>
+
+    <div class="agregado-box" id="agregadoBox">
+      <div class="agg-stat">
+        <div class="agg-num" id="aggPromedio">—</div>
+        <div class="agg-label">Delta promedio</div>
+      </div>
+      <div class="agg-stat">
+        <div class="agg-num" id="aggMax">—</div>
+        <div class="agg-label">Delta máximo</div>
+      </div>
+      <div class="agg-stat">
+        <div class="agg-num" id="aggMin">—</div>
+        <div class="agg-label">Delta mínimo</div>
+      </div>
+    </div>
+
+    <div class="nav-bottom">
+      <button class="btn-nav btn-secondary" onclick="goTo(3)">← Atrás</button>
+      <button class="btn-nav btn-primary" onclick="goTo(5)">Feedback cruzado →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ PANTALLA 5 — FEEDBACK CRUZADO ═══════════ -->
+<div class="screen" id="screen-5">
+  <div class="section-wrap">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <div class="section-info">
+        <h2>Feedback cruzado</h2>
+        <p>Prueba el prompt de un compañero con el mismo caso — compara el delta</p>
+      </div>
+    </div>
+
+    <div class="timer-box">
+      <div>
+        <div class="timer-label">Tiempo para esta actividad</div>
+        <div class="timer-display" id="timerDisplay2">15:00</div>
+      </div>
+      <div class="timer-controls">
+        <button class="timer-btn" id="timerStartBtn2" onclick="startTimer2()">▶ Iniciar</button>
+        <button class="timer-btn" onclick="resetTimer2()">↺ Reset</button>
+      </div>
+    </div>
+
+    <div class="info-card orange-left" style="margin-bottom:1.5rem">
+      <p>Cada quien prueba el prompt de alguien más con el mismo caso que usó antes. Registra el delta. Después: comparen los resultados y discutan — ¿qué hizo que algunos prompts movieran más la convicción que otros?</p>
+    </div>
+
+    <div class="tabla-wrap">
+      <div class="tabla-header">
+        <span>Alumno</span>
+        <span>Prompt de quién probó</span>
+        <span>Caso usado</span>
+        <span style="text-align:center">Antes</span>
+        <span style="text-align:center">Después</span>
+        <span style="text-align:center">Delta</span>
+      </div>
+      <div id="tablaRows2"></div>
+    </div>
+
+    <div class="reflexion-grid" style="margin-top:1.5rem">
+      <div class="reflexion-card">
+        <h4>Preguntas para la discusión</h4>
+        <ul>
+          <li>¿El delta fue diferente con el prompt del compañero? ¿Por qué?</li>
+          <li>¿Qué tenían en común los prompts que movieron más?</li>
+          <li>¿Hubo algún argumento que no habías considerado?</li>
+          <li>¿En qué momento sentiste resistencia a cambiar de opinión?</li>
+        </ul>
+      </div>
+      <div class="reflexion-card">
+        <h4>Señales de un buen prompt</h4>
+        <ul>
+          <li>Genera argumentos que no habías considerado</li>
+          <li>Nombra el sesgo de forma específica, no genérica</li>
+          <li>Las preguntas finales incomodan un poco</li>
+          <li>El delta baja — aunque sea 1 o 2 puntos</li>
+          <li>Te da ganas de buscar más información antes de decidir</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="nav-bottom">
+      <button class="btn-nav btn-secondary" onclick="goTo(4)">← Atrás</button>
+      <button class="btn-nav btn-primary" onclick="goTo(6)">Análisis final →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ PANTALLA 6 — CIERRE ═══════════ -->
+<div class="screen" id="screen-6">
+  <div class="section-wrap">
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <div class="section-info">
+        <h2>¿Funcionó el experimento?</h2>
+        <p>Análisis colectivo de los resultados</p>
+      </div>
+    </div>
+
+    <div style="background:white;border-radius:20px;padding:2rem 2.5rem;box-shadow:var(--shadow);margin-bottom:2rem;border-top:4px solid var(--ibero-orange);">
+      <div style="font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--ibero-red);margin-bottom:1.5rem">Resumen del experimento</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;" id="cierreStats">
+        <div style="text-align:center;background:var(--ibero-cream);border-radius:12px;padding:1.5rem">
+          <div style="font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;color:var(--ibero-red)" id="cierreDelta">—</div>
+          <div style="font-size:0.72rem;color:var(--text-light);letter-spacing:1px;text-transform:uppercase;margin-top:0.3rem">Delta promedio de la turma</div>
+        </div>
+        <div style="text-align:center;background:var(--ibero-cream);border-radius:12px;padding:1.5rem">
+          <div style="font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;color:var(--ibero-red)" id="cierreN">8</div>
+          <div style="font-size:0.72rem;color:var(--text-light);letter-spacing:1px;text-transform:uppercase;margin-top:0.3rem">Prompts construidos</div>
+        </div>
+        <div style="text-align:center;background:var(--ibero-cream);border-radius:12px;padding:1.5rem">
+          <div style="font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;color:var(--ibero-red)" id="cierreEfect">—</div>
+          <div style="font-size:0.72rem;color:var(--text-light);letter-spacing:1px;text-transform:uppercase;margin-top:0.3rem">Prompts con delta > 0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reflexion-grid">
+      <div class="reflexion-card">
+        <h4>Lo que construimos hoy</h4>
+        <ul>
+          <li>Una herramienta propia para mitigar el Confirmation Bias</li>
+          <li>Un indicador objetivo de eficacia — el delta de convicción</li>
+          <li>Evidencia de primera mano de cuánto (o poco) nos movemos</li>
+          <li>Una metodología que aplica a cualquier sesgo con mitigante de proceso</li>
+        </ul>
+      </div>
+      <div class="reflexion-card">
+        <h4>Para llevar a casa</h4>
+        <ul>
+          <li>Guarda tu prompt — úsalo en la próxima decisión relevante</li>
+          <li>Registra el delta cada vez que lo uses</li>
+          <li>Si el delta siempre es 0, revisa si el prompt es demasiado suave</li>
+          <li>El sesgo no desaparece — la herramienta lo hace visible</li>
+        </ul>
+      </div>
+    </div>
+
+    <div style="background:var(--ibero-red);border-radius:16px;padding:2rem 2.5rem;margin-top:1.5rem;color:white;">
+      <div style="font-family:'Playfair Display',serif;font-size:1.2rem;margin-bottom:0.8rem">Una última pregunta para cerrar</div>
+      <p style="font-size:0.92rem;line-height:1.7;opacity:0.85">Si tu prompt movió tu convicción — aunque sea 1 punto — ¿qué te dice eso sobre cómo tomabas decisiones antes de tener esta herramienta?</p>
+    </div>
+
+    <div class="nav-bottom">
+      <button class="btn-nav btn-secondary" onclick="goTo(5)">← Atrás</button>
+      <button class="btn-nav btn-primary" onclick="goTo(0)">Inicio ↺</button>
+    </div>
+  </div>
+</div>
+
+
+
+
+<script>
+// ── NAVIGATION ──────────────────────────────────────────────────────────────
+var currentScreen = 0;
+
+function goTo(idx) {
+  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+  document.getElementById('screen-'+idx).classList.add('active');
+  document.querySelectorAll('.step-dot').forEach(function(d,i) {
+    d.classList.remove('active','done');
+    if(i===idx) d.classList.add('active');
+    else if(i<idx) d.classList.add('done');
+  });
+  document.getElementById('progressFill').style.width = (idx/6*100)+'%';
+  currentScreen = idx;
+  window.scrollTo(0,0);
+  updateNavBack();
+  if(idx===6) updateCierreStats();
+}
+
+function goBack() { if(currentScreen>0) goTo(currentScreen-1); }
+
+function updateNavBack() {
+  var btn = document.getElementById('navBack');
+  if(!btn) return;
+  var labels = ['Apertura','La Cadena','El Prompt','Casos','Prueba','Feedback'];
+  if(currentScreen===0) { btn.classList.add('hidden'); return; }
+  btn.classList.remove('hidden');
+  btn.textContent = '← ' + (labels[currentScreen-1] || 'Atrás');
+}
+
+// ── ALUMNOS ──────────────────────────────────────────────────────────────────
+var ALUMNOS = [
+  'González Tenorio, L.',
+  'Lino Murrieta, K.',
+  'Morales Mangas, P.',
+  'Nagar Amkie, I.',
+  'Rivera F. de Ortega, M.J.',
+  'Sitt Avimelech, S.',
+  'Vázquez Soriano, E.',
+  'Vélez Villaluz, D.'
+];
+
+// Feedback: each person tests the next person's prompt (circular)
+function getFeedbackOwner(i) {
+  return ALUMNOS[(i+1) % ALUMNOS.length];
+}
+
+// ── CHAIN MODALS ─────────────────────────────────────────────────────────────
+var CHAIN_DATA = [
+  {
+    icon: '🔭',
+    title: 'Independent Individualist (II)',
+    color: '#7D6608',
+    bg: '#FEF9E7',
+    body: 'El II piensa de forma independiente y es resistente a la influencia del grupo. Su fortaleza es también su punto ciego: confía tanto en su propio análisis que puede no buscar activamente información que lo contradiga. Esto lo hace particularmente vulnerable al Confirmation Bias y al Overconfidence.',
+    nota: 'Este perfil es indicativo. Si no resuena completamente, ese desacuerdo vale la pena examinar.'
+  },
+  {
+    icon: '🛡️',
+    title: 'Protección del Ego',
+    color: '#6C3483',
+    bg: '#E8DAEF',
+    body: 'El cerebro tiene una necesidad profunda de mantener una autoimagen positiva y consistente. Cuando la realidad amenaza esa imagen, el cerebro prefiere distorsionar los hechos antes de revisar la creencia. Para el II, que se define por su capacidad analítica, admitir que su análisis estaba sesgado es especialmente costoso emocionalmente.',
+    nota: null
+  },
+  {
+    icon: '🔍',
+    title: 'Confirmation Bias',
+    color: '#922B21',
+    bg: '#FADBD8',
+    body: 'Buscamos, interpretamos y recordamos selectivamente la información que confirma nuestras creencias previas. No solo ignoramos evidencia contraria — activamente la devaluamos. Para el inversor analítico, este sesgo es especialmente peligroso porque puede construir argumentos sofisticados para defender posiciones que en realidad están sostenidas por el ego.',
+    nota: null
+  },
+  {
+    icon: '⚖️',
+    title: 'Abogado del Diablo como mitigante',
+    color: '#1E6B3C',
+    bg: '#D5F5E3',
+    body: 'El antídoto para el Confirmation Bias no es "ser más objetivo" — eso es imposible desde adentro del sesgo. El antídoto es estructural: crear una obligación de buscar y articular los mejores argumentos contrarios antes de decidir. Un prompt bien diseñado externaliza esa búsqueda a un agente sin ego ni apego a la tesis original.',
+    nota: null
+  }
+];
+
+function openChainModal(idx) {
+  var d = CHAIN_DATA[idx];
+  var existing = document.getElementById('chainModal');
+  if(existing) existing.remove();
+  var modal = document.createElement('div');
+  modal.id = 'chainModal';
+  modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(42,24,16,0.6);display:flex;align-items:center;justify-content:center;padding:2rem;';
+  modal.onclick = function(e) { if(e.target===modal) modal.remove(); };
+  var notaHtml = d.nota ? '<div style="background:'+d.bg+';border-radius:10px;padding:0.8rem 1rem;font-size:0.8rem;color:'+d.color+';font-style:italic;margin-top:1rem">'+d.nota+'</div>' : '';
+  modal.innerHTML = '<div style="background:white;border-radius:20px;max-width:560px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.3);overflow:hidden;border-top:4px solid '+d.color+';">'
+    + '<div style="padding:1.8rem 2rem;border-bottom:1px solid #EDD9B8;position:relative;">'
+    + '<button onclick="document.getElementById(\'chainModal\').remove()" style="position:absolute;top:1rem;right:1rem;background:#F5E6D0;border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:0.9rem;">✕</button>'
+    + '<div style="font-size:2rem;margin-bottom:0.5rem">'+d.icon+'</div>'
+    + '<div style="font-family:\'Playfair Display\',serif;font-size:1.3rem;font-weight:700;color:'+d.color+'">'+d.title+'</div>'
+    + '</div>'
+    + '<div style="padding:1.5rem 2rem;">'
+    + '<p style="font-size:0.9rem;line-height:1.8;color:#5C3D2E">'+d.body+'</p>'
+    + notaHtml
+    + '</div></div>';
+  document.body.appendChild(modal);
+}
+
+// ── COPY PROMPT ──────────────────────────────────────────────────────────────
+function copyPrompt() {
+  var text = 'Voy a presentarte una decisión financiera que estoy considerando. Quiero que actúes como un abogado del diablo riguroso y bien informado — tu trabajo es desafiar mi tesis con los mejores argumentos en contra posibles, no los más obvios.\n\nAntes de empezar: del 0 al 10, ¿qué tan convencido estoy de esta decisión ahora mismo? [NÚMERO]\n\nMi decisión es la siguiente: [DESCRIBE LA DECISIÓN Y POR QUÉ CREES EN ELLA]\n\nAhora quiero que:\n1. Presentes los 3 argumentos más sólidos en contra de esta decisión\n2. Identifiques evidencias o datos que puedo estar ignorando o descartando\n3. Señales dónde mi razonamiento parece estar buscando confirmación en lugar de verdad\n4. Termines con 2 preguntas que necesito responderme antes de decidir — sin darme la respuesta\n\nDespués de leer tu respuesta, voy a registrar de nuevo: del 0 al 10, ¿qué tan convencido sigo estando?';
+  navigator.clipboard.writeText(text).then(function() {
+    var btn = document.getElementById('copyBtn');
+    btn.textContent = '✓ Copiado';
+    btn.classList.add('copied');
+    setTimeout(function() { btn.textContent = '📋 Copiar prompt'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// ── CASOS ────────────────────────────────────────────────────────────────────
+var casoCount = 4;
+
+function addCaso() {
+  var input = document.getElementById('nuevoCaso');
+  if (!input) { alert('Input no encontrado'); return; }
+  var text = input.value.trim();
+  if (!text) return;
+  casoCount++;
+  var grid = document.getElementById('casosGrid');
+  if (!grid) { alert('Grid no encontrado'); return; }
+  var card = document.createElement('div');
+  card.className = 'caso-card';
+  card.style.background = 'white';
+  card.style.borderRadius = '12px';
+  card.style.padding = '1.2rem 1.5rem';
+  card.style.boxShadow = '0 2px 8px rgba(139,26,26,0.08)';
+  card.style.borderLeft = '4px solid #1E8449';
+  card.style.marginTop = '12px';
+  var numDiv = document.createElement('div');
+  numDiv.className = 'caso-num';
+  numDiv.textContent = 'Caso ' + casoCount + ' — Turma';
+  var textDiv = document.createElement('div');
+  textDiv.className = 'caso-text';
+  textDiv.textContent = '"' + text + '"';
+  var tag = document.createElement('span');
+  tag.className = 'caso-sesgo';
+  tag.style.background = '#D5F5E3';
+  tag.style.color = '#1E6B3C';
+  tag.style.display = 'inline-block';
+  tag.style.marginTop = '0.5rem';
+  tag.style.fontSize = '0.7rem';
+  tag.style.fontWeight = '700';
+  tag.style.padding = '2px 8px';
+  tag.style.borderRadius = '10px';
+  tag.textContent = 'Propuesto por la turma';
+  card.appendChild(numDiv);
+  card.appendChild(textDiv);
+  card.appendChild(tag);
+  grid.appendChild(card);
+  syncCaso(text);
+  input.value = '';
+  input.focus();
+}
+
+// ── TABLA ────────────────────────────────────────────────────────────────────
+function buildTabla(containerId, isFeedback) {
+  var container = document.getElementById(containerId);
+  if (!container) return;
+  container.innerHTML = '';
+  for (var i = 0; i < ALUMNOS.length; i++) {
+    (function(idx) {
+      var name = ALUMNOS[idx];
+      var owner = getFeedbackOwner(idx);
+      var row = document.createElement('div');
+      row.className = 'tabla-row';
+      row.id = 'row-' + containerId + '-' + idx;
+      row.style.background = idx % 2 === 0 ? '#FFF5E6' : 'white';
+
+      // Col 1: Name
+      var nameDiv = document.createElement('div');
+      nameDiv.className = 'tabla-name';
+      nameDiv.innerHTML = name + (isFeedback ? '<div style="font-size:0.68rem;color:#9A7B6E;margin-top:2px">Prompt de: '+owner+'</div>' : '');
+
+      // Col 2: Prompt description input
+      var promptDiv = document.createElement('div');
+      var promptInput = document.createElement('input');
+      promptInput.type = 'text';
+      promptInput.placeholder = isFeedback ? 'Describe el prompt que probaste...' : 'Describe tu prompt brevemente...';
+      promptInput.style.cssText = 'width:100%;border:1px solid #EDD9B8;border-radius:6px;padding:4px 8px;font-size:0.75rem;font-family:DM Sans,sans-serif;color:#2A1810;background:#FFF5E6;outline:none';
+      promptInput.id = 'prompt-' + containerId + '-' + idx;
+      promptDiv.appendChild(promptInput);
+
+      // Col 3: Caso input
+      var casoDiv = document.createElement('div');
+      var casoInput = document.createElement('input');
+      casoInput.type = 'text';
+      casoInput.placeholder = 'Caso elegido...';
+      casoInput.style.cssText = 'width:100%;border:1px solid #EDD9B8;border-radius:6px;padding:4px 8px;font-size:0.75rem;font-family:DM Sans,sans-serif;color:#2A1810;background:#FFF5E6;outline:none';
+      casoInput.id = 'caso-' + containerId + '-' + idx;
+      casoDiv.appendChild(casoInput);
+
+      // Col 4: Antes
+      var antesDiv = document.createElement('div');
+      antesDiv.style.display = 'flex'; antesDiv.style.justifyContent = 'center';
+      var antesInput = document.createElement('input');
+      antesInput.className = 'score-input';
+      antesInput.type = 'number';
+      antesInput.min = '0'; antesInput.max = '10';
+      antesInput.placeholder = '0-10';
+      antesInput.id = 'antes-' + containerId + '-' + idx;
+      antesInput.oninput = function() { updateDelta(containerId, idx); };
+      antesDiv.appendChild(antesInput);
+
+      // Col 5: Después
+      var despuesDiv = document.createElement('div');
+      despuesDiv.style.display = 'flex'; despuesDiv.style.justifyContent = 'center';
+      var despuesInput = document.createElement('input');
+      despuesInput.className = 'score-input';
+      despuesInput.type = 'number';
+      despuesInput.min = '0'; despuesInput.max = '10';
+      despuesInput.placeholder = '0-10';
+      despuesInput.id = 'despues-' + containerId + '-' + idx;
+      despuesInput.oninput = function() { updateDelta(containerId, idx); };
+      despuesDiv.appendChild(despuesInput);
+
+      // Col 6: Delta
+      var deltaDiv = document.createElement('div');
+      deltaDiv.style.display = 'flex'; deltaDiv.style.justifyContent = 'center';
+      var deltaCell = document.createElement('div');
+      deltaCell.className = 'delta-cell';
+      deltaCell.id = 'delta-' + containerId + '-' + idx;
+      deltaCell.style.background = '#F5E6D0';
+      deltaCell.style.color = '#9A7B6E';
+      deltaCell.textContent = '—';
+      deltaDiv.appendChild(deltaCell);
+
+      row.appendChild(nameDiv);
+      row.appendChild(promptDiv);
+      row.appendChild(casoDiv);
+      row.appendChild(antesDiv);
+      row.appendChild(despuesDiv);
+      row.appendChild(deltaDiv);
+      container.appendChild(row);
+    })(i);
+  }
+}
+
+function updateDelta(containerId, i) {
+  var antes = parseFloat(document.getElementById('antes-' + containerId + '-' + i).value);
+  var despues = parseFloat(document.getElementById('despues-' + containerId + '-' + i).value);
+  var deltaEl = document.getElementById('delta-' + containerId + '-' + i);
+  if (!deltaEl) return;
+  if (!isNaN(antes) && !isNaN(despues)) {
+    var delta = despues - antes;
+    if (delta < 0) { deltaEl.style.background='#D5F5E3'; deltaEl.style.color='#1E6B3C'; deltaEl.textContent=String(delta); }
+    else if (delta === 0) { deltaEl.style.background='#FEF9E7'; deltaEl.style.color='#9A7D0A'; deltaEl.textContent='0'; }
+    else { deltaEl.style.background='#FADBD8'; deltaEl.style.color='#922B21'; deltaEl.textContent='+'+delta; }
+  } else {
+    deltaEl.style.background = '#F5E6D0';
+    deltaEl.style.color = '#9A7B6E';
+    deltaEl.textContent = '—';
+  }
+  updateAgregado(containerId);
+  syncDelta(containerId, i);
+}
+
+function getDeltas(containerId) {
+  var deltas = [];
+  for (var i = 0; i < ALUMNOS.length; i++) {
+    var a = parseFloat(document.getElementById('antes-' + containerId + '-' + i).value);
+    var d = parseFloat(document.getElementById('despues-' + containerId + '-' + i).value);
+    if (!isNaN(a) && !isNaN(d)) deltas.push(d - a);
+  }
+  return deltas;
+}
+
+function updateAgregado(containerId) {
+  if (containerId !== 'tablaRows') return;
+  var deltas = getDeltas(containerId);
+  if (deltas.length === 0) return;
+  var avg = (deltas.reduce(function(a,b){return a+b;},0) / deltas.length).toFixed(1);
+  var max = Math.max.apply(null, deltas);
+  var min = Math.min.apply(null, deltas);
+  document.getElementById('aggPromedio').textContent = avg;
+  document.getElementById('aggMax').textContent = max >= 0 ? '+'+max : String(max);
+  document.getElementById('aggMin').textContent = min >= 0 ? '+'+min : String(min);
+}
+
+function updateCierreStats() {
+  var deltas = getDeltas('tablaRows');
+  if (deltas.length === 0) return;
+  var avg = (deltas.reduce(function(a,b){return a+b;},0) / deltas.length).toFixed(1);
+  var efectivos = deltas.filter(function(d){return d<0;}).length;
+  document.getElementById('cierreDelta').textContent = avg;
+  document.getElementById('cierreEfect').textContent = efectivos + '/' + deltas.length;
+}
+
+// ── TIMERS ───────────────────────────────────────────────────────────────────
+var timer1 = null, timer1Secs = 600;
+var timer2 = null, timer2Secs = 900;
+
+function formatTime(s) {
+  return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+}
+
+function startTimer() {
+  if (timer1) { clearInterval(timer1); timer1=null; document.getElementById('timerStartBtn').textContent='▶ Iniciar'; return; }
+  document.getElementById('timerStartBtn').textContent = '⏸ Pausar';
+  timer1 = setInterval(function() {
+    timer1Secs--;
+    document.getElementById('timerDisplay').textContent = formatTime(timer1Secs);
+    if (timer1Secs <= 0) { clearInterval(timer1); timer1=null; document.getElementById('timerStartBtn').textContent='▶ Iniciar'; }
+  }, 1000);
+}
+function resetTimer() { clearInterval(timer1); timer1=null; timer1Secs=600; document.getElementById('timerDisplay').textContent='10:00'; document.getElementById('timerStartBtn').textContent='▶ Iniciar'; }
+
+function startTimer2() {
+  if (timer2) { clearInterval(timer2); timer2=null; document.getElementById('timerStartBtn2').textContent='▶ Iniciar'; return; }
+  document.getElementById('timerStartBtn2').textContent = '⏸ Pausar';
+  timer2 = setInterval(function() {
+    timer2Secs--;
+    document.getElementById('timerDisplay2').textContent = formatTime(timer2Secs);
+    if (timer2Secs <= 0) { clearInterval(timer2); timer2=null; document.getElementById('timerStartBtn2').textContent='▶ Iniciar'; }
+  }, 1000);
+}
+function resetTimer2() { clearInterval(timer2); timer2=null; timer2Secs=900; document.getElementById('timerDisplay2').textContent='15:00'; document.getElementById('timerStartBtn2').textContent='▶ Iniciar'; }
+
+
+// ── GOOGLE SHEETS SYNC ───────────────────────────────────────────────────────
+// Cole sua URL do Apps Script aqui depois de fazer o deploy
+var SHEETS_URL = 'https://script.google.com/macros/s/AKfycbxyHaUc2t-JuW-J94LpdUNH3fSPGBxknh9wRKR8eo7gLiV9OkWrVyPn9kRXrOwlbJfZDg/exec';
+
+function syncToSheets(data) {
+  if (!SHEETS_URL) return; // Sem URL configurada, não faz nada
+  fetch(SHEETS_URL, {
+    method: 'POST',
+    body: JSON.stringify(data)
+  }).catch(function(err) {
+    console.log('Sheets sync error:', err);
+  });
+}
+
+// Chama syncToSheets quando delta é atualizado
+function syncDelta(containerId, idx) {
+  var tipo = containerId === 'tablaRows' ? 'individual' : 'feedback';
+  var prompt = document.getElementById('prompt-' + containerId + '-' + idx);
+  var caso = document.getElementById('caso-' + containerId + '-' + idx);
+  var antes = document.getElementById('antes-' + containerId + '-' + idx);
+  var despues = document.getElementById('despues-' + containerId + '-' + idx);
+  syncToSheets({
+    tipo: tipo,
+    alumnoIdx: idx,
+    prompt: prompt ? prompt.value : '',
+    caso: caso ? caso.value : '',
+    antes: antes ? parseFloat(antes.value) || null : null,
+    despues: despues ? parseFloat(despues.value) || null : null
+  });
+}
+
+// Sync cuando se agrega un caso
+function syncCaso(texto) {
+  syncToSheets({ tipo: 'caso', texto: texto });
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+buildTabla('tablaRows', false);
+buildTabla('tablaRows2', true);
+updateNavBack();
+</script>
+</body>
+</html>
