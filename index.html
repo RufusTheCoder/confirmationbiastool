@@ -808,6 +808,7 @@ function buildTabla(containerId, isFeedback) {
       promptInput.placeholder = isFeedback ? 'Describe el prompt que probaste...' : 'Describe tu prompt brevemente...';
       promptInput.style.cssText = 'width:100%;border:1px solid #EDD9B8;border-radius:6px;padding:4px 8px;font-size:0.75rem;font-family:DM Sans,sans-serif;color:#2A1810;background:#FFF5E6;outline:none';
       promptInput.id = 'prompt-' + containerId + '-' + idx;
+      promptInput.onchange = function() { syncRow(containerId, idx); };
       promptDiv.appendChild(promptInput);
 
       // Col 3: Caso input
@@ -817,6 +818,7 @@ function buildTabla(containerId, isFeedback) {
       casoInput.placeholder = 'Caso elegido...';
       casoInput.style.cssText = 'width:100%;border:1px solid #EDD9B8;border-radius:6px;padding:4px 8px;font-size:0.75rem;font-family:DM Sans,sans-serif;color:#2A1810;background:#FFF5E6;outline:none';
       casoInput.id = 'caso-' + containerId + '-' + idx;
+      casoInput.onchange = function() { syncRow(containerId, idx); };
       casoDiv.appendChild(casoInput);
 
       // Col 4: Antes
@@ -881,7 +883,7 @@ function updateDelta(containerId, i) {
     deltaEl.textContent = '—';
   }
   updateAgregado(containerId);
-  syncDelta(containerId, i);
+  syncRow(containerId, i);
 }
 
 function getDeltas(containerId) {
@@ -947,21 +949,20 @@ function resetTimer2() { clearInterval(timer2); timer2=null; timer2Secs=900; doc
 
 
 // ── GOOGLE SHEETS SYNC ───────────────────────────────────────────────────────
-// Cole sua URL do Apps Script aqui depois de fazer o deploy
-var SHEETS_URL = 'https://script.google.com/macros/s/AKfycbxyHaUc2t-JuW-J94LpdUNH3fSPGBxknh9wRKR8eo7gLiV9OkWrVyPn9kRXrOwlbJfZDg/exec';
+var SHEETS_URL = 'https://script.google.com/macros/s/AKfycbxUk8RE5YZ3DKDMHUrIat9-2QURtTaRZj5w6CNd4GEoPWoMm9juIqXj9KcFXGS6tSk1bA/exec';
+var _loadingFromSheets = false;
 
 function syncToSheets(data) {
-  if (!SHEETS_URL) return; // Sem URL configurada, não faz nada
+  if (!SHEETS_URL) return;
   fetch(SHEETS_URL, {
     method: 'POST',
     body: JSON.stringify(data)
-  }).catch(function(err) {
-    console.log('Sheets sync error:', err);
-  });
+  }).catch(function(err) { console.log('Sheets sync error:', err); });
 }
 
-// Chama syncToSheets quando delta é atualizado
-function syncDelta(containerId, idx) {
+// Sync completo de una fila (texto + scores)
+function syncRow(containerId, idx) {
+  if (_loadingFromSheets) return;
   var tipo = containerId === 'tablaRows' ? 'individual' : 'feedback';
   var prompt = document.getElementById('prompt-' + containerId + '-' + idx);
   var caso = document.getElementById('caso-' + containerId + '-' + idx);
@@ -972,8 +973,8 @@ function syncDelta(containerId, idx) {
     alumnoIdx: idx,
     prompt: prompt ? prompt.value : '',
     caso: caso ? caso.value : '',
-    antes: antes ? parseFloat(antes.value) || null : null,
-    despues: despues ? parseFloat(despues.value) || null : null
+    antes: antes ? (parseFloat(antes.value) !== NaN ? parseFloat(antes.value) : null) : null,
+    despues: despues ? (parseFloat(despues.value) !== NaN ? parseFloat(despues.value) : null) : null
   });
 }
 
@@ -982,10 +983,63 @@ function syncCaso(texto) {
   syncToSheets({ tipo: 'caso', texto: texto });
 }
 
+// Carga el estado guardado y lo aplica a la UI
+var _casosLoaded = [];
+function loadFromSheets() {
+  if (!SHEETS_URL) return;
+  fetch(SHEETS_URL)
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      _loadingFromSheets = true;
+      // Poblar filas de la tabla
+      if (data.rows) {
+        Object.keys(data.rows).forEach(function(key) {
+          var row = data.rows[key];
+          var cid = row.tipo === 'individual' ? 'tablaRows' : 'tablaRows2';
+          var idx = row.alumnoIdx;
+          var promptEl  = document.getElementById('prompt-'  + cid + '-' + idx);
+          var casoEl    = document.getElementById('caso-'    + cid + '-' + idx);
+          var antesEl   = document.getElementById('antes-'   + cid + '-' + idx);
+          var despuesEl = document.getElementById('despues-' + cid + '-' + idx);
+          if (promptEl  && row.prompt  !== '' && document.activeElement !== promptEl)  promptEl.value  = row.prompt;
+          if (casoEl    && row.caso    !== '' && document.activeElement !== casoEl)    casoEl.value    = row.caso;
+          if (antesEl   && row.antes   !== '' && row.antes   != null && document.activeElement !== antesEl)   { antesEl.value   = row.antes;   }
+          if (despuesEl && row.despues !== '' && row.despues != null && document.activeElement !== despuesEl) { despuesEl.value = row.despues; }
+          if (row.antes != null && row.despues != null) updateDelta(cid, idx);
+        });
+      }
+      // Agregar casos nuevos (sin duplicar)
+      if (data.casos && data.casos.length > 0) {
+        var grid = document.getElementById('casosGrid');
+        data.casos.forEach(function(texto) {
+          if (!texto || _casosLoaded.indexOf(texto) !== -1) return;
+          _casosLoaded.push(texto);
+          casoCount++;
+          var card = document.createElement('div');
+          card.className = 'caso-card';
+          card.style.cssText = 'background:white;border-radius:12px;padding:1.2rem 1.5rem;box-shadow:0 2px 8px rgba(139,26,26,0.08);border-left:4px solid #1E8449;margin-top:12px';
+          var numDiv = document.createElement('div'); numDiv.className = 'caso-num'; numDiv.textContent = 'Caso ' + casoCount + ' — Turma';
+          var textDiv = document.createElement('div'); textDiv.className = 'caso-text'; textDiv.textContent = '"' + texto + '"';
+          var tag = document.createElement('span'); tag.className = 'caso-sesgo';
+          tag.style.cssText = 'background:#D5F5E3;color:#1E6B3C;display:inline-block;margin-top:0.5rem;font-size:0.7rem;font-weight:700;padding:2px 8px;border-radius:10px';
+          tag.textContent = 'Propuesto por la turma';
+          card.appendChild(numDiv); card.appendChild(textDiv); card.appendChild(tag);
+          if (grid) grid.appendChild(card);
+        });
+      }
+      _loadingFromSheets = false;
+    })
+    .catch(function(err) { _loadingFromSheets = false; console.log('Load error:', err); });
+}
+
+// Polling cada 15 segundos para ver cambios de otros
+setInterval(loadFromSheets, 15000);
+
 // ── INIT ─────────────────────────────────────────────────────────────────────
 buildTabla('tablaRows', false);
 buildTabla('tablaRows2', true);
 updateNavBack();
+loadFromSheets();
 </script>
 </body>
 </html>
